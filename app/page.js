@@ -10,22 +10,23 @@ export default function Home() {
   const [log, setLog] = useState([]);
 
   useEffect(() => {
-    const messaging = getMessagingInstance();
-    if (!messaging) return;
+  const messaging = getMessagingInstance();
+  if (!messaging) return;
 
-    const unsubscribe = onMessage(messaging, (payload) => {
-      setLog((prev) => [...prev, `📩 ${payload.notification.title}: ${payload.notification.body}`]);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handlePermission = async () => {
-    const fcmToken = await requestNotificationPermission();
-    if (fcmToken) {
-      setToken(fcmToken);
-      setLog((prev) => [...prev, "✅ 알림 권한 허용 완료!"]);
+  const unsubscribe = onMessage(messaging, (payload) => {
+    // 로그에 추가
+    setLog((prev) => [...prev, `📩 ${payload.notification.title}: ${payload.notification.body}`]);
+    
+    // 포그라운드에서도 직접 알림 표시
+    if (Notification.permission === "granted") {
+      new Notification(payload.notification.title, {
+        body: payload.notification.body,
+        icon: "/icon-192x192.png",
+      });
     }
-  };
+  });
+  return () => unsubscribe();
+}, []);
 
   const handleSend = async () => {
     if (!token) return alert("먼저 알림 권한을 허용하세요!");

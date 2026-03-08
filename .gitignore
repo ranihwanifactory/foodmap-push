@@ -49,3 +49,6 @@ serviceAccountKey.json
 !package.json
 !package-lock.json
 .env.local
+
+.vercel
+.env*.local
